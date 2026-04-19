@@ -1,0 +1,1128 @@
+PRACTICAL:-1(Preprocessing of text: Word Analysis (Tokenization, Filtration, word frequency, Stop Word
+Removal))
+
+import nltk
+nltk.download('punkt')
+
+import nltk
+nltk.download('punkt')
+
+#sentence token
+from nltk.tokenize import sent_tokenize
+text="""Hello Mr. Smith, how are you doing today? The weather is great, and city is awesome.
+The sky is pinkish-blue. You shouldn't eat cardboard"""
+tokenized_text=sent_tokenize(text)
+print(tokenized_text)
+
+#word token
+from nltk.tokenize import word_tokenize
+tokenized_word=word_tokenize(text)
+print(tokenized_word)
+
+#freq dist
+from nltk.probability import FreqDist
+fdist = FreqDist(tokenized_word)
+print(fdist)
+
+fdist.most_common(4)
+
+# Frequency Distribution Plot
+import matplotlib.pyplot as plt
+fdist.plot(30,cumulative=False)
+plt.show()
+
+nltk.download('stopwords')
+
+from nltk.corpus import stopwords
+stop_words=set(stopwords.words("english"))
+print(stop_words)
+
+#removing stopword
+
+filtered_sent=[]
+for w in tokenized_word:
+    if w not in stop_words:
+        filtered_sent.append(w)
+print("Tokenized Word:",tokenized_word)
+print("Filterd Word:",filtered_sent)
+
+
+PRACTICAL:-2[Regular expressions in Python for detecting word patterns and tokenizing text.]
+
+import re
+
+# Sample text
+text = "Hello, my name is John Doe! I am learning Python, and it's fun 2 much."
+
+# 1. Regular Expression for detecting words (ignoring punctuation)
+# We define a pattern that matches words consisting of letters and numbers.
+word_pattern = r'\b\w+\b'
+
+# Use re.findall() to get all the words from the text.
+words = re.findall(word_pattern, text)
+print("Words:", words)
+
+# 2. Regular Expression for detecting specific word patterns (e.g., words starting with 'P')
+# Define a pattern to match words that start with 'P'
+pattern_start_with_p = r'\bP\w*\b'
+
+# Find all words that start with 'P'
+p_words = re.findall(pattern_start_with_p, text)
+print("Words starting with 'P':", p_words)
+
+# 3. Tokenizing text based on spaces and punctuation
+# Define a pattern to split the text into tokens (words and punctuation)
+tokens = re.split(r'(\W+)', text)
+print("Tokens:", [token.strip() for token in tokens if token.strip()])  # Remove empty tokens
+
+# 4. Regular Expression for detecting numbers (optional)
+number_pattern = r'\b\d+\b'
+numbers = re.findall(number_pattern, text)
+print("Numbers:", numbers)
+
+text = """101   COM   Computers
+205   MAT   Mathematics
+189   ENG    English"""
+re.findall('[0-9]+', text)
+re.findall('[A-Z]{3}', text)
+re.findall('[A-Za-z]{4,}', text)
+
+# define the course text pattern groups and extract
+course_pattern = '([0-9]+)\s*([A-Z]{3})\s*([A-Za-z]{4,})'
+re.findall(course_pattern, text)
+
+print(re.findall(r'Co+l', 'So Cooool Coool cool coool col'))
+re.findall(r'\btoy\b', 'play toy broke toys')
+
+emails = """zuck26@facebook.com
+page33@google.com
+jeff42@amazon.com"""
+pattern = r'(\w+)@([A-Z0-9]+)\.([A-Z]{2,4})'
+re.findall(pattern, emails, flags=re.IGNORECASE)
+
+#Cleaning the tweet msg for proper message
+tweet = '''Good advice! RT @TheNextWeb: What I would do differently if I was learning to code today http://t.co/lbwej0pxOd cc: @garybernhardt #rstats'''
+import re
+
+def clean_tweet(tweet):
+    tweet = re.sub('http\S+\s*', '', tweet)  # remove URLs
+    tweet = re.sub('RT|cc', '', tweet)  # remove RT and cc
+    tweet = re.sub('#\S+', '', tweet)  # remove hashtags
+    tweet = re.sub('@\S+', '', tweet)  # remove mentions
+    tweet = re.sub('[%s]' % re.escape("""!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~"""), '', tweet)  # remove punctuations
+    tweet = re.sub('\s+', ' ', tweet)  # remove extra whitespace
+    return tweet
+
+print(clean_tweet(tweet))
+
+
+PRACTICAL:-3[Morphological Analysis along with Stemming & Lemmatization]
+
+from nltk.stem import PorterStemmer
+
+# Initialize the stemmer
+stemmer = PorterStemmer()
+
+# Example words
+words = ["running", "runner", "runs", "easily", "happier", "better"]
+
+# Apply stemming
+stemmed_words = [stemmer.stem(word) for word in words]
+
+print(stemmed_words)
+
+import nltk
+nltk.download('wordnet')
+
+from nltk.stem import WordNetLemmatizer
+from nltk.corpus import wordnet
+
+# Initialize the lemmatizer
+lemmatizer = WordNetLemmatizer()
+
+# Example words
+words = ["running", "runner", "runs", "easily", "happier", "better"]
+
+# Apply lemmatization (using verb as default)
+lemmatized_words = [lemmatizer.lemmatize(word, pos=wordnet.VERB) for word in words]
+
+print(lemmatized_words)
+import nltk
+nltk.download('punkt_tab')
+
+from nltk.tag import RegexpTagger
+from nltk.tokenize import word_tokenize
+
+# Example sentence
+sentence = "The cats were running quickly."
+
+# Tokenize the sentence
+tokens = word_tokenize(sentence)
+
+# Define a simple regular expression pattern for morphological tagging
+patterns = [
+    (r'.*ing$', 'VB'),    # Verbs ending in 'ing'
+    (r'.*ly$', 'RB'),     # Adverbs ending in 'ly'
+    (r'.*es$', 'NNS'),    # Nouns ending in 'es'
+]
+
+# Create a tagger
+tagger = RegexpTagger(patterns)
+
+# Apply the tagger to the tokens
+tagged_tokens = tagger.tag(tokens)
+
+print(tagged_tokens)
+
+from nltk.corpus import wordnet
+
+# Ensure WordNet data is downloaded
+nltk.download('wordnet')
+
+# Get synsets for the word "running"
+synsets = wordnet.synsets('running')
+
+# Print the first synset and its lemma names
+print(synsets[0].lemmas())
+
+import re
+
+def extract_suffixes(word):
+    suffixes = ['ing', 'ed', 'ly', 's']
+    for suffix in suffixes:
+        if word.endswith(suffix):
+            return suffix
+    return None
+
+# Sample words
+words = ["running", "played", "unhappy", "cats", "jump"]
+
+# Apply function to extract suffixes
+suffixes = [extract_suffixes(word) for word in words]
+
+print(suffixes)
+
+import re
+
+def extract_prefixes(word):
+    prefixes = ['un', 're', 'pre', 'dis']
+    for prefix in prefixes:
+        if word.startswith(prefix):
+            return prefix
+    return None
+
+# Sample words
+words = ["running", "redo", "unhappy", "dislike", "prepaid", "happy"]
+
+# Apply function to extract prefixes
+prefixes = [extract_prefixes(word) for word in words]
+
+print(prefixes)
+
+import re
+
+# Sample compound words
+compound_words = ['sunflower', 'basketball', 'football', 'notebook', 'toothbrush']
+
+# A simple list of possible word components (a more comprehensive list would be much larger)
+common_words = ['sun', 'flower', 'basket', 'ball', 'foot', 'book', 'tooth', 'brush']
+
+# Function to break down compound words into known components
+def split_compound_word(word, components):
+    for component in components:
+        if word.startswith(component):
+            remaining = word[len(component):]
+            if remaining in components:
+                return component, remaining
+    return word  # If no match, return the word itself
+
+# Split compound words
+split_results = {word: split_compound_word(word, common_words) for word in compound_words}
+
+print(split_results)
+
+import spacy
+
+# Load a pre-trained SpaCy model
+nlp = spacy.load("en_core_web_sm")
+
+# Sample text
+text = "The football players were practicing on the basketball court."
+
+# Process the text with SpaCy
+doc = nlp(text)
+
+# Detect and print compound words
+for token in doc:
+    if token.dep_ == "compound":
+        print(f"Compound word found: {token.text} -> Head: {token.head.text}")
+
+from polyglot.downloader import downloader
+print(downloader.supported_languages_table("morph2"))
+
+from polyglot.downloader import downloader
+downloader.download("morph2.en")  # example
+
+from polyglot.text import Text, Word
+
+words = ["preprocessing", "processor", "invaluable", "thankful", "crossed"]
+for w in words:
+  w = Word(w, language="en")
+  print("{:<20}{}".format(w, w.morphemes))
+
+  ''' Splitting string by morphological analysis'''
+blob = "Wewillmeettoday."
+text = Text(blob)
+text.language = "en"
+text.morphemes
+
+from polyglot.downloader import downloader
+print(downloader.supported_languages_table("pos2"))
+
+from polyglot.text import Text
+
+blob = """We will meet at eight o'clock on Thursday morning."""
+text = Text(blob)
+text.pos_tags
+
+(commands pip install spacy,pip install polyglot download morph2.en,pip install polyglot,pip install morfessor,pip install pycld2,pip install pyicu)
+
+
+
+PRACTICAL:-4[Implement algorithm for computing the:
+ 1) edit distance between strings s1 and s2 
+2) Levenshtein weighted edit distance between strings s1 and s2
+3) Two sentences are given. Compute the edit distance at the word level:              
+                  Sentence 1: I love natural language processing
+                 Sentence 2: I enjoy learning language processing]
+
+def edit_distance(s1, s2):
+    m, n = len(s1), len(s2)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+
+    # Initialize the table
+    for i in range(m + 1):
+        dp[i][0] = i  # Deletion cost
+    for j in range(n + 1):
+        dp[0][j] = j  # Insertion cost
+
+    # Compute the edit distance
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if s1[i - 1] == s2[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1]  # No change required
+            else:
+                dp[i][j] = min(
+                    dp[i - 1][j] + 1,  # Deletion
+                    dp[i][j - 1] + 1,  # Insertion
+                    dp[i - 1][j - 1] + 1  # Substitution
+                )
+
+    return dp[m][n]
+
+# Example usage
+s1 = "kitten"
+s2 = "sitting"
+print("Edit Distance:", edit_distance(s1, s2))
+
+
+
+
+PRACTICAL:-5 [N- Gram Model for data provide
+Bigram 
+Trigram
+Jaccard Co-efficient implementation on N-gram model]
+
+pip install -U textblob
+
+import nltk
+nltk.download('punkt')
+nltk.download('punkt_tab')
+
+from textblob import TextBlob
+sentence = "Technology is best when it brings people together"
+ngram_object = TextBlob(sentence)
+bigrams = ngram_object.ngrams(n=2) # Computing Bigrams
+print(bigrams)
+trigrams = ngram_object.ngrams(n=3) # Computing Trigrams
+print(trigrams)
+
+import random
+from collections import defaultdict
+
+# Function to create n-grams from text
+def generate_ngrams(text, n):
+    # Tokenize the text into words
+    words = text.split()
+
+    # Create n-grams
+    ngrams = zip(*[words[i:] for i in range(n)])
+
+    return ngrams
+
+# Function to build an n-gram model
+def build_ngram_model(text, n):
+    ngram_model = defaultdict(list)
+    ngrams = generate_ngrams(text, n)
+
+    # Add n-grams to the model
+    for ngram in ngrams:
+        prefix = tuple(ngram[:-1])  # The first n-1 words are the prefix
+        suffix = ngram[-1]  # The last word is the suffix
+
+        ngram_model[prefix].append(suffix)
+
+    return ngram_model
+
+# Function to generate text using the n-gram model
+def generate_text(ngram_model, n, length=20):
+    # Randomly pick a starting point (prefix) from the model
+    prefix = random.choice(list(ngram_model.keys()))
+    generated_words = list(prefix)
+
+    # Generate text of desired length
+    for _ in range(length - n + 1):
+        suffixes = ngram_model.get(prefix, [])
+
+        if not suffixes:  # Handle case where no suffix is available
+            print(f"No suffix found for prefix: {prefix}")
+            break  # Exit the loop if no valid suffix is found
+
+        suffix = random.choice(suffixes)
+        generated_words.append(suffix)
+
+        # Update prefix for next word generation
+        prefix = tuple(generated_words[-(n-1):])
+
+    return ' '.join(generated_words)
+
+# Example usage
+text = "I am learning machine learning and natural language processing"
+n = 3  # Trigram model
+
+# Build the n-gram model
+ngram_model = build_ngram_model(text, n)
+print(ngram_model)
+
+# Generate text using the model
+generated_text = generate_text(ngram_model, n, length=10)
+print("Generated Text:", generated_text)
+
+
+import random
+from collections import defaultdict
+
+# Function to create n-grams from text (character-based)
+def generate_char_ngrams(text, n):
+    # Create n-grams for characters
+    ngrams = zip(*[text[i:] for i in range(n)])
+    return ngrams
+
+# Function to build a character n-gram model
+def build_char_ngram_model(text, n):
+    ngram_model = defaultdict(list)
+    ngrams = generate_char_ngrams(text, n)
+
+    # Add n-grams to the model
+    for ngram in ngrams:
+        prefix = tuple(ngram[:-1])  # The first n-1 characters are the prefix
+        suffix = ngram[-1]  # The last character is the suffix
+
+        ngram_model[prefix].append(suffix)
+
+    return ngram_model
+
+# Function to generate text using the character n-gram model
+def generate_char_text(ngram_model, n, length=100):
+    # Randomly pick a starting point (prefix) from the model
+    prefix = random.choice(list(ngram_model.keys()))
+    generated_text = ''.join(prefix)
+
+    # Generate text of desired length
+    for _ in range(length - n + 1):
+        suffixes = ngram_model.get(prefix, [])
+
+        if not suffixes:  # Handle case where no suffix is available
+            print(f"No suffix found for prefix: {prefix}")
+            # Pick a new random prefix from the model if no suffix is found
+            prefix = random.choice(list(ngram_model.keys()))
+            continue  # Skip to the next iteration
+
+        suffix = random.choice(suffixes)
+        generated_text += suffix
+
+        # Update prefix for next word generation
+        prefix = tuple(generated_text[-(n-1):])
+
+    return generated_text
+
+# Example usage
+text = "hello world, welcome to the n-gram model!"
+n = 4  # 4-gram model (character-based)
+
+# Build the character n-gram model
+ngram_model = build_char_ngram_model(text, n)
+
+print(ngram_model)
+
+# Generate text using the model
+generated_text = generate_char_text(ngram_model, n, length=50)
+print("Generated Text:", generated_text)
+
+import random
+from collections import defaultdict
+
+# Function to generate n-grams from text (word-based)
+def generate_ngrams(text, n):
+    words = text.split()  # Tokenize the text into words
+    ngrams = zip(*[words[i:] for i in range(n)])  # Create n-grams
+    return ngrams
+
+# Function to build an n-gram model (bigram or trigram)
+def build_ngram_model(text, n):
+    ngram_model = defaultdict(list)  # Dictionary to store n-grams
+    ngrams = generate_ngrams(text, n)
+
+    # Add n-grams to the model
+    for ngram in ngrams:
+        prefix = tuple(ngram[:-1])  # The first n-1 words are the prefix
+        suffix = ngram[-1]  # The last word is the suffix
+
+        ngram_model[prefix].append(suffix)
+
+    return ngram_model
+
+# Function to generate text using the n-gram model
+def generate_text(ngram_model, n, length=20):
+    # Randomly pick a starting point (prefix) from the model
+    prefix = random.choice(list(ngram_model.keys()))
+    generated_words = list(prefix)
+
+    # Generate text of desired length
+    for _ in range(length - n + 1):
+        suffixes = ngram_model.get(prefix, [])
+
+        if not suffixes:  # Handle case where no suffix is available
+            print(f"No suffix found for prefix: {prefix}")
+            break
+
+        suffix = random.choice(suffixes)
+        generated_words.append(suffix)
+
+        # Update prefix for next word generation
+        prefix = tuple(generated_words[-(n-1):])
+
+    return ' '.join(generated_words)
+
+# Example usage
+text = "I am learning natural language processing with machine learning"
+bigram_n = 2  # Bigram model
+trigram_n = 3  # Trigram model
+
+# Build the bigram model
+bigram_model = build_ngram_model(text, bigram_n)
+
+# Generate text using the bigram model
+bigram_generated_text = generate_text(bigram_model, bigram_n, length=10)
+print("Bigram Generated Text:", bigram_generated_text)
+
+# Build the trigram model
+trigram_model = build_ngram_model(text, trigram_n)
+
+# Generate text using the trigram model
+trigram_generated_text = generate_text(trigram_model, trigram_n, length=10)
+print("Trigram Generated Text:", trigram_generated_text)
+
+# Function to generate N-grams
+def generate_ngrams(words, n):
+    ngrams = []
+    for i in range(len(words) - n + 1):
+        ngrams.append(tuple(words[i:i+n]))
+    return ngrams
+
+# Function to compute Jaccard Co-efficient
+def jaccard(set1, set2):
+    intersection = set1.intersection(set2)
+    union = set1.union(set2)
+    if len(union) == 0:
+        return 0
+    return len(intersection) / len(union)
+
+# Input two sentences
+s1 = input("Enter Sentence 1: ").lower()
+s2 = input("Enter Sentence 2: ").lower()
+
+# Convert to list of words
+words1 = s1.split()
+words2 = s2.split()
+
+# Generate N-grams
+bigrams1 = set(generate_ngrams(words1, 2))
+bigrams2 = set(generate_ngrams(words2, 2))
+
+trigrams1 = set(generate_ngrams(words1, 3))
+trigrams2 = set(generate_ngrams(words2, 3))
+
+# Display bigrams & trigrams
+print("\n===== BIGRAMS =====")
+print("Sentence 1:", bigrams1)
+print("Sentence 2:", bigrams2)
+
+print("\n===== TRIGRAMS =====")
+print("Sentence 1:", trigrams1)
+print("Sentence 2:", trigrams2)
+
+# Compute Jaccard coefficient
+def jaccard_manual(set1, set2):
+    # Compute intersection manually
+    intersection_count = 0
+    for item in set1:
+        if item in set2:
+            intersection_count += 1
+
+    # Compute union manually
+    union_list = []
+    # Add all items from set1
+    for item in set1:
+        if item not in union_list:
+            union_list.append(item)
+    # Add items from set2 that are not in set1
+    for item in set2:
+        if item not in union_list:
+            union_list.append(item)
+
+    union_count = len(union_list)
+
+    # Avoid divide-by-zero
+    if union_count == 0:
+        return 0
+
+    # Apply Jaccard formula
+    return intersection_count / union_count
+
+j_bigram = jaccard_manual(bigrams1, bigrams2)
+j_trigram = jaccard_manual(trigrams1, trigrams2)
+
+print("\n===== JACCARD CO-EFFICIENT =====")
+print(f"Bigram Jaccard Co-efficient: {j_bigram:.4f}")
+print(f"Trigram Jaccard Co-efficient: {j_trigram:.4f}")
+
+
+
+PRACTICAL:-6 [Practical on POS Tag using
+universal_tagset
+brown
+averaged_perceptron_t
+agger
+spacy with en_core_web_sm]
+
+
+import nltk
+from nltk.corpus import brown
+import nltk
+nltk.download('punkt_tab')
+import nltk
+nltk.download('averaged_perceptron_tagger_eng')
+
+# Download necessary resources (if not already downloaded)
+nltk.download('brown')
+nltk.download('universal_tagset')
+
+# Example sentence
+sentence = "The quick brown fox jumped over the lazy dog."
+
+# Tokenize the sentence
+tokens = nltk.word_tokenize(sentence)
+
+# Perform POS tagging
+tagged = nltk.pos_tag(tokens)
+
+# Print the tagged sentence
+print(tagged)
+
+import nltk
+from nltk.tokenize import word_tokenize
+from nltk import pos_tag
+
+# Download NLTK data (you only need to do this once)
+nltk.download('punkt')
+nltk.download('averaged_perceptron_tagger')
+
+# Sample text
+text = "The quick brown fox jumps over the lazy dog."
+
+# Tokenize the text
+tokens = word_tokenize(text)
+
+# POS tagging
+tagged_tokens = pos_tag(tokens)
+
+# Print the tagged tokens
+for token, tag in tagged_tokens:
+    print(f"{token}: {tag}")
+
+
+import spacy
+
+# Load the small English model
+nlp = spacy.load("en_core_web_sm")
+
+# Sample text
+text = "The quick brown fox jumps over the lazy dog."
+
+# Process the text
+doc = nlp(text)
+
+# Iterate over the tokens and print their text and POS tag
+for token in doc:
+    print(f"{token.text}: {token.pos_}")
+
+import spacy
+
+# Load the English model
+nlp = spacy.load("en_core_web_sm")
+
+# Example text
+text = "Google Colab is a great platform for running Python code."
+
+# Process the text
+doc = nlp(text)
+
+# Display tokens and their parts of speech
+for token in doc:
+    print(f"{token.text}\t{token.pos_}\t{token.dep_}")
+
+
+import nltk
+from nltk.classify import NaiveBayesClassifier
+from nltk.corpus import names
+
+# Download NLTK datasets (if not already downloaded)
+nltk.download('names')
+nltk.download('punkt')
+
+# Feature extractor function
+def gender_features(word):
+    return {'last_letter': word[-1]}
+
+# Load dataset
+names = ([(name, 'male') for name in names.words('male.txt')] +
+         [(name, 'female') for name in names.words('female.txt')])
+
+# Shuffle data for better training
+import random
+random.shuffle(names)
+
+# Create feature sets
+featuresets = [(gender_features(n), gender) for (n, gender) in names]
+
+# Split into training and test sets
+train_set, test_set = featuresets[500:], featuresets[:500]
+
+# Train Naive Bayes Classifier
+classifier = NaiveBayesClassifier.train(train_set)
+
+# Test the classifier
+print("Accuracy:", nltk.classify.accuracy(classifier, test_set))
+
+# Show the most informative features
+classifier.show_most_informative_features(5)
+
+# Classify a new name
+print("Classification:", classifier.classify(gender_features('John')))
+
+
+
+pip install spacy
+
+python -m spacy download en_core_web_sm
+
+pip install NaiveBayesClassifier
+
+pip install nltk
+
+
+PRACTICAL:-7 [Bigram-HMM (Hidden Markov Model) tagger using VITEBRI ALGORITHM]
+# Sentence
+sentence = ["I", "love", "cats"]
+
+
+# States (POS Tags)
+states = ["PRON", "VERB", "NOUN"]
+
+
+# Transition probabilities
+transition = {
+    "START": {"PRON": 2/3, "NOUN": 1/3},
+    "PRON": {"VERB": 1},
+    "VERB": {"NOUN": 2/3},
+    "NOUN": {"VERB": 1}
+}
+
+
+# Emission probabilities
+emission = {
+    "PRON": {"I": 1/2, "You": 1/2},
+    "VERB": {"love": 2/3, "meow": 1/3},
+    "NOUN": {"cats": 1/2, "dogs": 1/2}
+}
+
+
+# Viterbi table and backpointer
+V = [{}]
+backpointer = [{}]
+
+
+# Step 1: Initialization
+for state in states:
+    trans_prob = transition.get("START", {}).get(state, 0)
+    emit_prob = emission.get(state, {}).get(sentence[0], 0)
+    V[0][state] = trans_prob * emit_prob
+    backpointer[0][state] = None
+
+
+# Step 2: Recursion
+for t in range(1, len(sentence)):
+    V.append({})
+    backpointer.append({})
+    for curr_state in states:
+        max_prob = 0
+        best_prev = None
+        for prev_state in states:
+            prob = (
+                V[t-1][prev_state]
+                * transition.get(prev_state, {}).get(curr_state, 0)
+                * emission.get(curr_state, {}).get(sentence[t], 0)
+            )
+            if prob > max_prob:
+                max_prob = prob
+                best_prev = prev_state
+        V[t][curr_state] = max_prob
+        backpointer[t][curr_state] = best_prev
+
+
+# Step 3: Termination
+last_state = max(V[-1], key=V[-1].get)
+
+
+# Step 4: Backtracking
+best_path = [last_state]
+for t in range(len(sentence) - 1, 0, -1):
+    best_path.insert(0, backpointer[t][best_path[0]])
+
+
+# Output
+print("Sentence:", sentence)
+print("Best POS Tag Sequence:", best_path)
+
+
+PRACTICAL:-8[Chunking]
+
+import nltk
+from nltk.tokenize import word_tokenize
+from nltk.tag import pos_tag
+
+
+
+def preprocess(sent):
+    sent = nltk.word_tokenize(sent)
+    sent = nltk.pos_tag(sent)
+    return sent
+import nltk
+nltk.download('punkt')
+nltk.download('averaged_perceptron_tagger')
+nltk.download('punkt_tab')
+nltk.download('averaged_perceptron_tagger_eng')
+
+sent = preprocess(ex)
+sent
+
+pattern = 'NP: {<DT>?<JJ>*<NN>}'cp = nltk.RegexpParser(pattern)
+cs = cp.parse(sent)
+print(cs)
+
+from nltk.chunk import conlltags2tree, tree2conlltags
+from pprint import pprint
+iob_tagged = tree2conlltags(cs)
+pprint(iob_tagged)
+
+from nltk import ne_chunk
+
+import nltk
+nltk.download('maxent_ne_chunker')
+nltk.download('words')
+
+import nltk
+nltk.download('maxent_ne_chunker_tab')
+ne_tree = ne_chunk(pos_tag(word_tokenize(ex)))
+print(ne_tree)
+
+import spacy
+from spacy import displacy
+from collections import Counter
+import en_core_web_sm
+nlp = en_core_web_sm.load()
+
+doc = nlp('European authorities fined Google a record $5.1 billion on Wednesday for abusing its power in the mobile phone market and ordered the company to alter its practices')
+pprint([(X.text, X.label_) for X in doc.ents])
+
+pprint([(X, X.ent_iob_, X.ent_type_) for X in doc])
+
+from bs4 import BeautifulSoup
+import requests
+import re
+def url_to_string(url):
+    res = requests.get(url)
+    html = res.text
+    soup = BeautifulSoup(html, 'html5lib')
+    for script in soup(["script", "style", 'aside']):
+        script.extract()
+    return " ".join(re.split(r'[\n\t]+', soup.get_text()))
+ny_bb = url_to_string('https://www.nytimes.com/')
+#https://www.nytimes.com/2018/08/13/us/politics/peter-strzok-fired-fbi.html?hp&action=click&pgtype=Homepage&clickSource=story-heading&module=first-column-region&region=top-news&WT.nav=top-news')
+article = nlp(ny_bb)
+len(article.ents)
+
+labels = [x.label_ for x in article.ents]
+Counter(labels)
+
+items = [x.text for x in article.ents]
+Counter(items).most_common(4)
+
+sentences = [x for x in article.sents]
+print(sentences[40])
+
+displacy.render(nlp(str(sentences[40])), jupyter=True, style='ent')
+displacy.render(nlp(str(sentences[20])), style='dep', jupyter = True, options = {'distance': 80})
+
+import nltk
+nltk.download('averaged_perceptron_tagger')
+sample_text="""
+Rama killed Ravana to save Sita from Lanka.The legend of the Ramayan is the most popular Indian epic.A lot of movies and serials have already
+been shot in several languages here in India based on the Ramayana.
+"""
+tokenized=nltk.sent_tokenize(sample_text)
+for i in tokenized:
+  words=nltk.word_tokenize(i)
+  # print(words)
+  tagged_words=nltk.pos_tag(words)
+  # print(tagged_words)
+  chunkGram=r"""VB: {}"""
+  chunkParser=nltk.RegexpParser(chunkGram)
+  chunked=chunkParser.parse(tagged_words)
+
+
+displacy.render(nlp(str(sample_text)), style='dep', jupyter = True, options = {'distance': 80})
+
+import nltk
+sample_text= "I am a coding ninja, and I am the best in coding."
+
+tokenized=nltk.sent_tokenize(sample_text)
+for i in tokenized:
+  words=nltk.word_tokenize(i)
+  tagged_words=nltk.pos_tag(words)
+  print(tagged_words)
+  chunkGram = r"""Chunk: {<RB.?>*<VB.?>*<NNP>+<NN>?}""" # this is the grammar that we define,
+  chunkParser=nltk.RegexpParser(chunkGram)
+  chunked=chunkParser.parse(tagged_words)
+
+  displacy.render(nlp(str(sample_text)), style='dep', jupyter = True, options = {'distance': 100})
+
+  import nltk
+sentence = [
+   ("the", "DT"),
+   ("book", "NN"),
+   ("has","VBZ"),
+   ("many","JJ"),
+   ("chapters","NNS")
+]
+chunker = nltk.RegexpParser(
+   r'''
+   NP:{<DT><NN.*><.*>*<NN.*>}
+   }<VB.*>{
+   '''
+)
+chunker.parse(sentence)
+Output = chunker.parse(sentence)
+displacy.render(nlp(str(Output)), style='dep', jupyter = True, options = {'distance': 100})
+
+import nltk
+nltk.download('punkt_tab')
+from nltk.tokenize import word_tokenize
+from nltk import pos_tag
+from nltk.chunk import RegexpParser
+nltk.download('averaged_perceptron_tagger_eng')
+
+# Download necessary NLTK data (if not already downloaded)
+nltk.download('punkt')
+nltk.download('averaged_perceptron_tagger')
+nltk.download('maxent_ne_chunker')
+nltk.download('words')
+
+# Sample sentence
+sentence = "The quick brown fox jumps over the lazy dog."
+
+# Tokenize the sentence into words
+words = word_tokenize(sentence)
+
+# Perform part-of-speech tagging
+tagged_words = pos_tag(words)
+
+# Define a chunk grammar to identify noun phrases (NP)
+grammar = """
+  NP: {<DT>?<JJ>*<NN>}  # Noun phrase (optional determiner, adjectives, and noun)
+  VP: {<VB.*>}            # Verb phrase (verbs)
+  PP: {<IN><NP>}          # Prepositional phrase (preposition followed by noun phrase)
+"""
+
+# Create the chunk parser
+chunk_parser = RegexpParser(grammar)
+
+# Perform chunking
+chunked = chunk_parser.parse(tagged_words)
+
+# Display the chunked result
+print("Chunked Output:")
+print(chunked)
+chunked.pretty_print()
+
+
+
+
+PRACTICAL:-9[Rule-Based Chatbot in Python]
+
+import random
+
+# Define a list of possible intents and responses
+responses = {
+    'greeting': ['Hello!', 'Hi there!', 'Hey! How can I help you?'],
+    'goodbye': ['Goodbye!', 'See you later!', 'Take care!'],
+    'default': ["I'm sorry, I didn't understand that.", "Can you please clarify?"]
+}
+
+def get_intent(user_input):
+    # A simple intent classification (for demonstration purposes)
+    user_input = user_input.lower()
+    if 'hello' in user_input or 'hi' in user_input:
+        return 'greeting'
+    elif 'bye' in user_input:
+        return 'goodbye'
+    else:
+        return 'default'
+
+def chatbot_response(user_input):
+    intent = get_intent(user_input)
+    return random.choice(responses[intent])
+
+# Simulate a conversation with the chatbot
+print("Chatbot: Hello! How can I assist you today?")
+while True:
+    user_input = input("You: ")
+    if 'bye' in user_input.lower():
+        print("Chatbot:", chatbot_response(user_input))
+        break
+    print("Chatbot:", chatbot_response(user_input))
+
+
+
+
+PRACTICAL:-10[Automatic Speech Recognition with NLP]
+
+pip install speechrecognition pydub nltk
+
+import nltk
+
+nltk.download('punkt')
+nltk.download('stopwords')
+nltk.download('averaged_perceptron_tagger')
+nltk.download('wordnet')
+
+import speech_recognition as sr
+
+# Initialize recognizer
+r = sr.Recognizer()
+
+# Load audio file
+with sr.AudioFile("sample.wav") as source:
+    audio = r.record(source)
+
+# Convert speech to text
+try:
+    text = r.recognize_google(audio)
+    print("Recognized Text:")
+    print(text)
+except:
+    print("Could not recognize audio")
+
+import nltk
+nltk.download('punkt_tab')
+from nltk.tokenize import word_tokenize
+
+tokens = word_tokenize(text.lower())
+print("Tokens:", tokens)
+
+
+from nltk.corpus import stopwords
+
+stop_words = set(stopwords.words("english"))
+filtered_words = [w for w in tokens if w.isalpha() and w not in stop_words]
+
+print("After Stopword Removal:", filtered_words)
+
+from nltk.stem import PorterStemmer
+
+ps = PorterStemmer()
+stemmed_words = [ps.stem(w) for w in filtered_words]
+
+print("Stemmed Words:", stemmed_words)
+
+from nltk.stem import WordNetLemmatizer
+
+lemmatizer = WordNetLemmatizer()
+lemmatized_words = [lemmatizer.lemmatize(w) for w in filtered_words]
+
+print("Lemmatized Words:", lemmatized_words)
+
+import nltk
+nltk.download('averaged_perceptron_tagger_eng')
+pos_tags = nltk.pos_tag(filtered_words)
+print("POS Tags:", pos_tags)
+
+def asr_nlp_pipeline(audio_file):
+    r = sr.Recognizer()
+
+    with sr.AudioFile(audio_file) as source:
+        audio = r.record(source)
+
+    text = r.recognize_google(audio)
+
+    tokens = word_tokenize(text.lower())
+    stop_words = set(stopwords.words("english"))
+    words = [w for w in tokens if w.isalpha() and w not in stop_words]
+
+    ps = PorterStemmer()
+    stemmed = [ps.stem(w) for w in words]
+
+    pos = nltk.pos_tag(words)
+
+    return text, words, stemmed, pos
+
+
+text, words, stemmed, pos = asr_nlp_pipeline("sample.wav")
+
+print("Text:", text)
+print("Filtered Words:", words)
+print("Stemmed:", stemmed)
+print("POS Tags:", pos)
+
+
+
+
+
+
+
+
+
+
+
+
